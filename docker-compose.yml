@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:14.1-alpine
+    restart: always
+    environment:
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=vettrack
+    ports:
+      - '5432:5432'
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+  appointment-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: appointment-service-run
+    ports:
+      - '8080:8080'
+    depends_on:
+      - db
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/vettrack
+      - VET_AVAILABILITY_SERVICE_URL=http://vet-availability-mock-service:8081
+      - SPRING_PROFILES_ACTIVE=docker # Optional: if you want a specific profile for docker
+
+  vet-availability-mock-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: vet-availability-mock-service-run
+    ports:
+      - '8081:8081'
+
+volumes:
+  db_data:
