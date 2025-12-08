@@ -1,33 +1,53 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+Este es el archivo POM (Project Object Model) para el microservicio 'vet-availability-mock-service'.
+Es un servicio ligero que simula la disponibilidad de veterinarios.
+Hereda configuraciones y versiones de dependencias del POM padre 'vettrack-system'.
+-->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
+    <!--
+    Define el POM padre de este módulo. Esto permite heredar propiedades,
+    gestión de dependencias y configuración de plugins del proyecto raíz 'vettrack-system'.
+    -->
     <parent>
         <groupId>com.vettrack</groupId>
         <artifactId>vettrack-system</artifactId>
         <version>1.0.0</version>
     </parent>
 
+    <!-- Identificadores únicos para este microservicio -->
     <artifactId>vet-availability-mock-service</artifactId>
     <name>VetTrack :: Vet Availability Mock Service</name>
     <description>Servicio simulado de disponibilidad de veterinarios</description>
 
+    <!--
+    Sección de dependencias específicas para el 'vet-availability-mock-service'.
+    Este servicio es intencionalmente ligero, por lo que solo incluye las dependencias mínimas.
+    Las versiones de estas dependencias se gestionan en el POM padre a través de 'dependencyManagement'.
+    -->
     <dependencies>
+        <!-- Spring Boot Starter Web: Necesario para exponer un endpoint REST. -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
+        <!-- Lombok: Para reducir el boilerplate code (getters, setters, etc.). -->
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
-            <scope>provided</scope>
+            <scope>provided</scope> <!-- Solo necesario en tiempo de compilación -->
         </dependency>
     </dependencies>
 
+    <!-- Sección de construcción para este módulo. -->
     <build>
         <plugins>
+            <!-- Plugin de Spring Boot Maven para empaquetar la aplicación como un JAR ejecutable.
+                 Hereda la configuración del pluginManagement del POM padre. -->
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>

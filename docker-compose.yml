@@ -1,39 +1,48 @@
-version: '3.8'
+version: '3.8' # Versión de la especificación de Docker Compose.
 
+# Define los servicios que componen tu aplicación.
 services:
+  # Servicio de base de datos PostgreSQL.
   db:
-    image: postgres:14.1-alpine
-    restart: always
-    environment:
-      - POSTGRES_USER=user
-      - POSTGRES_PASSWORD=password
-      - POSTGRES_DB=vettrack
+    image: postgres:14.1-alpine # Utiliza una imagen oficial de PostgreSQL ligera.
+    restart: always # Siempre intenta reiniciar el contenedor si falla o se detiene.
+    environment: # Variables de entorno para configurar la base de datos.
+      - POSTGRES_USER=user     # Usuario de la base de datos.
+      - POSTGRES_PASSWORD=password # Contraseña del usuario.
+      - POSTGRES_DB=vettrack   # Nombre de la base de datos a crear.
     ports:
-      - '5432:5432'
+      - '5432:5432' # Mapea el puerto 5432 del host al puerto 5432 del contenedor.
     volumes:
-      - db_data:/var/lib/postgresql/data
+      - db_data:/var/lib/postgresql/data # Persiste los datos de la base de datos en un volumen.
 
+  # Microservicio de gestión de citas.
   appointment-service:
+    # Configuración de construcción de la imagen.
     build:
-      context: .
-      dockerfile: Dockerfile
-      target: appointment-service-run
+      context: . # El contexto de construcción es el directorio actual (raíz del proyecto).
+      dockerfile: Dockerfile # Utiliza el Dockerfile unificado en la raíz.
+      target: appointment-service-run # Especifica la etapa de ejecución a usar del Dockerfile.
     ports:
-      - '8080:8080'
-    depends_on:
-      - db
-    environment:
-      - SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/vettrack
-      - VET_AVAILABILITY_SERVICE_URL=http://vet-availability-mock-service:8081
-      - SPRING_PROFILES_ACTIVE=docker # Optional: if you want a specific profile for docker
+      - '8080:8080' # Mapea el puerto 8080 del host al puerto 8080 del contenedor.
+    depends_on: # Define las dependencias de este servicio.
+      - db # El 'appointment-service' depende de que la base de datos esté levantada.
+    environment: # Variables de entorno para la aplicación Spring Boot.
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/vettrack # URL de conexión a la base de datos (usa el nombre del servicio 'db').
+      - VET_AVAILABILITY_SERVICE_URL=http://vet-availability-mock-service:8081 # URL del mock service (usa el nombre del servicio).
+      - SPRING_PROFILES_ACTIVE=docker # Activa un perfil de Spring específico para el entorno Docker (opcional).
+      # Las propiedades de JWT (app.jwtSecret, app.jwtExpirationInMs) se leen del application.properties
+      # pero podrían ser sobreescritas aquí si se necesitara un secreto diferente para Docker.
 
+  # Microservicio simulado de disponibilidad de veterinarios.
   vet-availability-mock-service:
+    # Configuración de construcción de la imagen.
     build:
-      context: .
-      dockerfile: Dockerfile
-      target: vet-availability-mock-service-run
+      context: . # El contexto de construcción es el directorio actual (raíz del proyecto).
+      dockerfile: Dockerfile # Utiliza el Dockerfile unificado en la raíz.
+      target: vet-availability-mock-service-run # Especifica la etapa de ejecución a usar del Dockerfile.
     ports:
-      - '8081:8081'
+      - '8081:8081' # Mapea el puerto 8081 del host al puerto 8081 del contenedor.
 
+# Define los volúmenes que se utilizarán en los servicios.
 volumes:
-  db_data:
+  db_data: # Volumen para persistir los datos de la base de datos.

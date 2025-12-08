@@ -1,120 +1,138 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+Este es el archivo POM (Project Object Model) para el microservicio 'appointment-service'.
+Define las dependencias específicas y la configuración de construcción para este servicio.
+Hereda configuraciones y versiones de dependencias del POM padre 'vettrack-system'.
+-->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
+    <!--
+    Define el POM padre de este módulo. Esto permite heredar propiedades,
+    gestión de dependencias y configuración de plugins del proyecto raíz 'vettrack-system'.
+    -->
     <parent>
         <groupId>com.vettrack</groupId>
         <artifactId>vettrack-system</artifactId>
         <version>1.0.0</version>
     </parent>
 
+    <!-- Identificadores únicos para este microservicio -->
     <artifactId>appointment-service</artifactId>
     <name>VetTrack :: Appointment Service</name>
     <description>Servicio central de gestión veterinaria</description>
 
+    <!--
+    Sección de dependencias específicas para el 'appointment-service'.
+    Las versiones de estas dependencias se gestionan en el POM padre a través de 'dependencyManagement'.
+    -->
     <dependencies>
-        <!-- Spring Boot Starters -->
+        <!-- Spring Boot Starters: Proporcionan un conjunto de dependencias convenientes
+             para diferentes funcionalidades de Spring Boot. -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-web</artifactId>
+            <artifactId>spring-boot-starter-web</artifactId> <!-- Para construir aplicaciones web RESTful -->
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-data-jpa</artifactId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId> <!-- Para persistencia de datos con JPA y Hibernate -->
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-security</artifactId>
+            <artifactId>spring-boot-starter-security</artifactId> <!-- Para seguridad basada en Spring Security -->
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-validation</artifactId>
+            <artifactId>spring-boot-starter-validation</artifactId> <!-- Para validación de datos con Bean Validation -->
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-actuator</artifactId>
+            <artifactId>spring-boot-starter-actuator</artifactId> <!-- Para monitoreo y gestión de la aplicación en producción -->
         </dependency>
 
-        <!-- Spring Cloud -->
+        <!-- Spring Cloud: Dependencias para funcionalidades de microservicios. -->
         <dependency>
             <groupId>org.springframework.cloud</groupId>
-            <artifactId>spring-cloud-starter-openfeign</artifactId>
+            <artifactId>spring-cloud-starter-openfeign</artifactId> <!-- Para crear clientes REST declarativos (Feign) -->
         </dependency>
 
-        <!-- Database -->
+        <!-- Database: Dependencias relacionadas con la base de datos. -->
         <dependency>
             <groupId>org.postgresql</groupId>
-            <artifactId>postgresql</artifactId>
-            <scope>runtime</scope>
+            <artifactId>postgresql</artifactId> <!-- Driver JDBC para PostgreSQL -->
+            <scope>runtime</scope> <!-- Solo necesario en tiempo de ejecución -->
         </dependency>
         <dependency>
             <groupId>org.flywaydb</groupId>
-            <artifactId>flyway-core</artifactId>
+            <artifactId>flyway-core</artifactId> <!-- Core de Flyway para migraciones de base de datos -->
         </dependency>
-        <!-- REMOVED: flyway-database-postgresql is not a direct dependency -->
+        <!-- La dependencia flyway-database-postgresql se gestiona en el POM padre y no se declara directamente aquí. -->
 
-        <!-- Security -->
+        <!-- Security: Dependencias específicas para JWT. -->
         <dependency>
             <groupId>io.jsonwebtoken</groupId>
-            <artifactId>jjwt-api</artifactId>
+            <artifactId>jjwt-api</artifactId> <!-- API para JWT -->
         </dependency>
         <dependency>
             <groupId>io.jsonwebtoken</groupId>
-            <artifactId>jjwt-impl</artifactId>
+            <artifactId>jjwt-impl</artifactId> <!-- Implementación de JWT (runtime) -->
             <scope>runtime</scope>
         </dependency>
         <dependency>
             <groupId>io.jsonwebtoken</groupId>
-            <artifactId>jjwt-jackson</artifactId>
+            <artifactId>jjwt-jackson</artifactId> <!-- Integración de JWT con Jackson para JSON (runtime) -->
             <scope>runtime</scope>
         </dependency>
 
-        <!-- Mappers -->
+        <!-- Mappers: Dependencia para MapStruct. -->
         <dependency>
             <groupId>org.mapstruct</groupId>
-            <artifactId>mapstruct</artifactId>
+            <artifactId>mapstruct</artifactId> <!-- Para la generación de mappers de objetos -->
         </dependency>
 
-        <!-- Utils -->
+        <!-- Utils: Dependencias de utilidad. -->
         <dependency>
             <groupId>org.projectlombok</groupId>
-            <artifactId>lombok</artifactId>
-            <scope>provided</scope>
+            <artifactId>lombok</artifactId> <!-- Para reducir el boilerplate code (getters, setters, constructores, etc.) -->
+            <scope>provided</scope> <!-- Solo necesario en tiempo de compilación -->
         </dependency>
 
-        <!-- Observability -->
+        <!-- Observability: Dependencias para métricas. -->
         <dependency>
             <groupId>io.micrometer</groupId>
-            <artifactId>micrometer-registry-prometheus</artifactId>
+            <artifactId>micrometer-registry-prometheus</artifactId> <!-- Para exponer métricas en formato Prometheus -->
         </dependency>
 
-        <!-- Test -->
+        <!-- Test: Dependencias para pruebas. -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-test</artifactId>
+            <artifactId>spring-boot-starter-test</artifactId> <!-- Starter para pruebas de Spring Boot (JUnit, Mockito, etc.) -->
             <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>org.springframework.security</groupId>
-            <artifactId>spring-security-test</artifactId>
+            <artifactId>spring-security-test</artifactId> <!-- Utilidades para probar Spring Security -->
             <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>org.testcontainers</groupId>
-            <artifactId>junit-jupiter</artifactId>
+            <artifactId>junit-jupiter</artifactId> <!-- Integración de Testcontainers con JUnit 5 -->
             <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>org.testcontainers</groupId>
-            <artifactId>postgresql</artifactId>
+            <artifactId>postgresql</artifactId> <!-- Módulo de Testcontainers para PostgreSQL -->
             <scope>test</scope>
         </dependency>
     </dependencies>
 
+    <!-- Sección de construcción para este módulo. -->
     <build>
         <plugins>
+            <!-- Plugin de Spring Boot Maven para empaquetar la aplicación como un JAR ejecutable.
+                 Hereda la configuración del pluginManagement del POM padre. -->
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
