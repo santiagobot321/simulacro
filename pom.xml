@@ -1,9 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+Este es el archivo POM (Project Object Model) principal para el sistema VetTrack.
+Actúa como un proyecto padre (parent POM) para gestionar las dependencias y la configuración
+de construcción de múltiples módulos (microservicios) de forma centralizada.
+Su empaquetado es 'pom', lo que indica que no genera un artefacto ejecutable por sí mismo,
+sino que coordina a sus módulos hijos.
+-->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
+    <!--
+    Define el POM padre de este proyecto. En este caso, es el 'spring-boot-starter-parent',
+    que proporciona configuraciones por defecto para proyectos Spring Boot, gestión de dependencias
+    y plugins de construcción. La versión 3.2.5 es una versión estable y reciente.
+    'relativePath' vacío indica que Maven debe buscar el POM padre en los repositorios remotos.
+    -->
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
@@ -11,42 +24,61 @@
         <relativePath/>
     </parent>
 
+    <!-- Identificadores únicos para este proyecto Maven -->
     <groupId>com.vettrack</groupId>
     <artifactId>vettrack-system</artifactId>
     <version>1.0.0</version>
-    <packaging>pom</packaging>
+    <packaging>pom</packaging> <!-- Indica que este es un proyecto padre/agregador -->
     <name>VetTrack System :: Parent</name>
     <description>Sistema Integral de Gestión Veterinaria VetTrack</description>
 
+    <!--
+    Define los módulos que forman parte de este proyecto multi-módulo.
+    Maven construirá estos módulos en el orden especificado o según sus dependencias.
+    -->
     <modules>
         <module>appointment-service</module>
         <module>vet-availability-mock-service</module>
     </modules>
 
+    <!--
+    Sección para definir propiedades globales que pueden ser reutilizadas en los POMs
+    de los módulos hijos o en este mismo POM. Esto ayuda a mantener la consistencia
+    de versiones y configuraciones.
+    -->
     <properties>
-        <java.version>17</java.version>
+        <java.version>17</java.version> <!-- Versión de Java utilizada en el proyecto -->
         <maven.compiler.source>${java.version}</maven.compiler.source>
         <maven.compiler.target>${java.version}</maven.compiler.target>
-        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <org.mapstruct.version>1.5.5.Final</org.mapstruct.version>
-        <jjwt.version>0.11.5</jjwt.version>
-        <spring-cloud.version>2023.0.0</spring-cloud.version>
-        <spring-boot.version>3.2.5</spring-boot.version> <!-- Definimos la versión de Spring Boot explícitamente -->
-        <flyway.version>9.22.3</flyway.version> <!-- Versión de Flyway compatible con Spring Boot 3.2.5 -->
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding> <!-- Codificación de caracteres para el proyecto -->
+        <org.mapstruct.version>1.5.5.Final</org.mapstruct.version> <!-- Versión de MapStruct para mapeo de objetos -->
+        <jjwt.version>0.11.5</jjwt.version> <!-- Versión de JJWT para JSON Web Tokens -->
+        <spring-cloud.version>2023.0.0</spring-cloud.version> <!-- Versión de Spring Cloud para microservicios -->
+        <spring-boot.version>3.2.5</spring-boot.version> <!-- Versión de Spring Boot, definida explícitamente para consistencia -->
+        <flyway.version>9.22.3</flyway.version> <!-- Versión de Flyway para migraciones de base de datos -->
+        <lombok.version>1.18.30</lombok.version> <!-- Versión de Lombok, necesaria para el plugin de compilación -->
     </properties>
 
+    <!--
+    La sección 'dependencyManagement' permite centralizar la declaración de versiones de dependencias.
+    Las dependencias declaradas aquí NO se incluyen automáticamente en los módulos hijos,
+    sino que definen las versiones por defecto que los módulos hijos usarán si declaran
+    esas mismas dependencias sin especificar una versión. Esto asegura la consistencia.
+    -->
     <dependencyManagement>
         <dependencies>
-            <!-- Spring Boot -->
+            <!-- Importa el BOM (Bill Of Materials) de Spring Boot.
+                 Esto proporciona versiones gestionadas para todas las dependencias de Spring Boot. -->
             <dependency>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-dependencies</artifactId>
-                <version>${spring-boot.version}</version> <!-- Usamos la propiedad definida -->
+                <version>${spring-boot.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
             
-            <!-- Spring Cloud -->
+            <!-- Importa el BOM de Spring Cloud.
+                 Proporciona versiones gestionadas para las dependencias de Spring Cloud. -->
             <dependency>
                 <groupId>org.springframework.cloud</groupId>
                 <artifactId>spring-cloud-dependencies</artifactId>
@@ -55,7 +87,8 @@
                 <scope>import</scope>
             </dependency>
 
-            <!-- JWT -->
+            <!-- Dependencias de JWT (JSON Web Tokens) para seguridad.
+                 Se declaran aquí para que los módulos hijos puedan usarlas sin especificar versión. -->
             <dependency>
                 <groupId>io.jsonwebtoken</groupId>
                 <artifactId>jjwt-api</artifactId>
@@ -74,21 +107,22 @@
                 <scope>runtime</scope>
             </dependency>
 
-            <!-- MapStruct -->
+            <!-- Dependencia de MapStruct para la generación de mappers de objetos. -->
             <dependency>
                 <groupId>org.mapstruct</groupId>
                 <artifactId>mapstruct</artifactId>
                 <version>${org.mapstruct.version}</version>
             </dependency>
 
-            <!-- Flyway PostgreSQL -->
+            <!-- Dependencia de Flyway para PostgreSQL.
+                 Aunque flyway-core es la principal, esta asegura la compatibilidad específica. -->
             <dependency>
                 <groupId>org.flywaydb</groupId>
                 <artifactId>flyway-database-postgresql</artifactId>
                 <version>${flyway.version}</version>
             </dependency>
 
-            <!-- Testcontainers -->
+            <!-- Importa el BOM de Testcontainers para pruebas de integración con contenedores. -->
             <dependency>
                 <groupId>org.testcontainers</groupId>
                 <artifactId>testcontainers-bom</artifactId>
@@ -99,24 +133,37 @@
         </dependencies>
     </dependencyManagement>
 
+    <!--
+    Sección 'build' para configurar plugins de construcción.
+    'pluginManagement' centraliza la configuración de plugins sin aplicarlos directamente,
+    permitiendo que los módulos hijos los hereden y los apliquen.
+    -->
     <build>
         <pluginManagement>
             <plugins>
+                <!-- Plugin de Spring Boot Maven para empaquetar la aplicación como un JAR ejecutable. -->
                 <plugin>
                     <groupId>org.springframework.boot</groupId>
                     <artifactId>spring-boot-maven-plugin</artifactId>
                 </plugin>
+                <!--
+                Plugin de Maven Compiler para configurar el compilador de Java.
+                Es crucial para configurar los procesadores de anotaciones de Lombok y MapStruct,
+                que generan código en tiempo de compilación.
+                -->
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-compiler-plugin</artifactId>
                     <version>3.11.0</version>
                     <configuration>
                         <annotationProcessorPaths>
+                            <!-- Path para el procesador de anotaciones de Lombok -->
                             <path>
                                 <groupId>org.projectlombok</groupId>
                                 <artifactId>lombok</artifactId>
                                 <version>${lombok.version}</version>
                             </path>
+                            <!-- Path para el procesador de anotaciones de MapStruct -->
                             <path>
                                 <groupId>org.mapstruct</groupId>
                                 <artifactId>mapstruct-processor</artifactId>
